@@ -6,6 +6,122 @@
   <title>Curator - Self-Pick Documentary Algorithm</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              100: '#f5ecd7',
+              300: '#e3d5b8',
+              400: '#bfae8d',
+              500: '#9a8a6d',
+              700: '#4a3b28',
+              800: '#2b2115',
+              900: '#17120d',
+              950: '#0a0806'
+            },
+            rose: {
+              500: '#e8a33d',
+              600: '#cf871c',
+              700: '#a96d12'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['"Bebas Neue"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== CineCuration restyle: classic cinema (presentation only) ===== */
+    html { background-color: #0a0806; }
+    body {
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(232, 163, 61, 0.13), rgba(232, 163, 61, 0) 60%),
+        radial-gradient(ellipse 120% 90% at 50% 115%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 55%);
+      background-attachment: fixed;
+    }
+    ::selection { background: #e8a33d; color: #17120d; }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #0a0806; }
+    ::-webkit-scrollbar-thumb { background: #4a3b28; border-radius: 8px; }
+
+    /* Marquee logo with projector-amber glow */
+    header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-shadow: 0 0 18px rgba(232, 163, 61, 0.45), 0 0 42px rgba(232, 163, 61, 0.18);
+    }
+    header span { letter-spacing: 0.14em; text-transform: uppercase; }
+    /* Film-strip sprocket holes running under the header */
+    header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 5px;
+      height: 6px;
+      background-image: radial-gradient(circle, rgba(245, 236, 215, 0.28) 1.6px, transparent 2.2px);
+      background-size: 22px 6px;
+      background-repeat: repeat-x;
+      pointer-events: none;
+    }
+
+    /* Hero in classic serif display type */
+    main h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #f5ecd7;
+    }
+    main div.text-center.max-w-2xl p {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    /* Search controls: warm amber focus halo, marquee-style button */
+    #topic-input:focus, #type-select:focus {
+      box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.22);
+    }
+    #search-form button {
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 0.14em;
+      font-size: 1.05rem;
+    }
+
+    /* Result cards: theater-poster warmth */
+    #results > div {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    #results > div:hover {
+      box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.35), 0 14px 38px rgba(0, 0, 0, 0.55);
+      transform: translateY(-2px);
+    }
+    #results img { filter: sepia(0.28) saturate(0.92) contrast(1.05); }
+    #results h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* Cinema modal: lit-screen glow */
+    #modal > div {
+      box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.35), 0 0 90px rgba(232, 163, 61, 0.16), 0 30px 80px rgba(0, 0, 0, 0.8);
+    }
+    #modal-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
