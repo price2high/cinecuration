@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curator - Self-Pick Documentary Algorithm</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-10 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <h1 class="text-2xl font-black tracking-wider text-rose-500">CURATOR</h1>
+      <span class="text-xs font-semibold bg-slate-800 border border-slate-700 px-3 py-1 rounded-full text-slate-400">
+        Anti-Algorithm Engine
+      </span>
+    </div>
+  </header>
+
+  <!-- Hero & Search Input -->
+  <main class="max-w-6xl mx-auto px-6 py-12">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h2 class="text-4xl font-extrabold tracking-tight mb-4">Learn anything, intentionally.</h2>
+      <p class="text-slate-400 text-sm md:text-base">
+        Type a topic. We curate deep-dive, long-form documentaries and educational videos—no clickbait, no shorts, no rabbit holes.
+      </p>
+    </div>
+
+    <!-- Search Form -->
+    <form id="search-form" class="max-w-xl mx-auto mb-12 flex flex-col sm:flex-row gap-3">
+      <input
+        type="text"
+        id="topic-input"
+        placeholder="e.g. Ancient Rome, Quantum Mechanics, Urban Sprawl"
+        required
+        class="flex-1 bg-slate-900 border border-slate-700 px-4 py-3 rounded-lg focus:outline-none focus:border-rose-500 text-white placeholder-slate-500"
+      />
+      <select id="type-select" class="bg-slate-900 border border-slate-700 px-4 py-3 rounded-lg focus:outline-none focus:border-rose-500 text-white">
+        <option value="deep-dive">Deep Dive (>20m)</option>
+        <option value="crash-course">Overview / Crash Course</option>
+      </select>
+      <button
+        type="submit"
+        class="bg-rose-600 hover:bg-rose-700 text-white font-medium px-6 py-3 rounded-lg transition"
+      >
+        Curate
+      </button>
+    </form>
+
+    <!-- Loading State -->
+    <div id="loading" class="text-center py-12 hidden">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-slate-700 border-t-rose-500"></div>
+      <p class="text-slate-500 text-sm mt-3">Filtering through noise to find documentaries...</p>
+    </div>
+
+    <!-- Results Grid -->
+    <div id="results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Video Modal -->
+  <div id="modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden max-w-3xl w-full">
+      <div class="relative pt-[56.25%]">
+        <iframe id="player" class="absolute inset-0 w-full h-full" src="" frameborder="0" allowfullscreen allow="autoplay"></iframe>
+      </div>
+      <div class="p-4 flex justify-between items-center bg-slate-950">
+        <span class="text-sm font-medium text-slate-300" id="modal-title"></span>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-sm bg-slate-800 px-3 py-1 rounded">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('search-form');
+    const input = document.getElementById('topic-input');
+    const typeSelect = document.getElementById('type-select');
+    const resultsDiv = document.getElementById('results');
+    const loadingDiv = document.getElementById('loading');
+    const modal = document.getElementById('modal');
+    const player = document.getElementById('player');
+    const modalTitle = document.getElementById('modal-title');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const topic = input.value.trim();
+      const type = typeSelect.value;
+      if (!topic) return;
+
+      resultsDiv.innerHTML = '';
+      loadingDiv.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`/api/search?topic=${encodeURIComponent(topic)}&type=${type}`);
+        const data = await res.json();
+        loadingDiv.classList.add('hidden');
+
+        if (data.results && data.results.length > 0) {
+          renderVideos(data.results);
+        } else {
+          resultsDiv.innerHTML = `<p class="col-span-full text-center text-slate-500">No long-form documentaries found for "${topic}".</p>`;
+        }
+      } catch (err) {
+        loadingDiv.classList.add('hidden');
+        resultsDiv.innerHTML = `<p class="col-span-full text-center text-red-500">An error occurred fetching results.</p>`;
+      }
+    });
+
+    function renderVideos(videos) {
+      resultsDiv.innerHTML = videos.map(v => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col hover:border-slate-700 transition cursor-pointer" onclick="openModal('${v.id}', '${v.title.replace(/'/g, "\\'")}')">
+          <div class="relative aspect-video">
+            <img src="${v.thumbnail}" alt="${v.title}" class="w-full h-full object-cover">
+            <span class="absolute bottom-2 right-2 bg-black/80 text-white text-[10px] uppercase font-bold px-1.5 py-0.5 rounded">Doc</span>
+          </div>
+          <div class="p-4 flex flex-col flex-1 justify-between">
+            <div>
+              <h3 class="font-semibold text-slate-100 line-clamp-2 text-sm leading-snug mb-2">${v.title}</h3>
+              <p class="text-xs text-slate-400 line-clamp-2">${v.description || 'No description provided.'}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 flex justify-between">
+              <span>${v.channel}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openModal(id, title) {
+      player.src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+      modalTitle.innerText = title;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      player.src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  </script>
+</body>
+</html>
